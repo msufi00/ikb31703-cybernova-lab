@@ -475,8 +475,7 @@ def demo3():
                             """,
                             (customer["customer_id"], customer["purchases"]),
                         )
-                        
-                         flash(
+                        flash(
                             f"Consent given. Stored ONLY customer_id and purchases for {customer['customer_id']} (0 personal details in the marketing table).",
                             "success",
                         )
