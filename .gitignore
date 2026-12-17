@@ -1,0 +1,8 @@
+cybernova.db
+bad.log
+good.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env

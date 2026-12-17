@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberNova Solutions · Ethical Lab</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --ink: #172033;
+    --mute: #5c677d;
+    --line: #dfe5ef;
+    --navy: #162a52;
+    --blue: #2554c7;
+    --red: #c82333;
+    --red-bg: #fef2f2;
+    --red-line: #f5b8bd;
+    --green: #147a43;
+    --green-bg: #eefbf3;
+    --green-line: #a7e3bf;
+    --amber-bg: #fff8e6;
+    --amber-ink: #8a5a00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* Sidebar (left vertical tabs) */
+  .sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 12px;
+  }
+  .brand {
+    padding: 4px 10px 16px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .brand h1 { font-size: 1rem; margin: 0; color: var(--navy); letter-spacing: -0.01em; }
+  .brand span { font-size: 0.78rem; color: var(--mute); }
+  .nav-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--mute);
+    padding: 8px 10px 4px;
+    font-weight: 600;
+  }
+  .nav a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    margin: 2px 0;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .nav a:hover { background: #eef2f9; }
+  .nav a.active { background: #e8eefc; color: var(--blue); font-weight: 600; }
+  .nav small {
+    font-size: 0.7rem;
+    background: #eef1f6;
+    color: var(--mute);
+    padding: 1px 6px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .nav a.active small { background: #ffffff; color: var(--blue); }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.82rem;
+  }
+  .user-pill {
+    background: #f4f6fa;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .user-pill strong { display: block; font-size: 0.84rem; }
+  .user-pill span { color: var(--mute); font-size: 0.76rem; }
+  .mini-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .mini-btn:hover { background: #f1f4f9; }
+  .db-tip {
+    margin-top: 10px;
+    font-size: 0.74rem;
+    color: var(--mute);
+    padding: 0 4px;
+  }
+
+  /* Main area */
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+  /* Horizontal top bar */
+    .topbar {
+    background: var(--card);
+    border-bottom: 3px solid var(--red);
+    padding: 12px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  body.mode-ethical .topbar {
+    border-bottom-color: var(--green);
+  }
+
+  .topbar-title strong { font-size: 1.02rem; color: var(--navy); }
+  .topbar-title span {
+    margin-left: 8px;
+    font-size: 0.76rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #eef2f9;
+    color: var(--blue);
+    font-weight: 600;
+  }
+  .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+  .mode-switch {
+    display: inline-flex;
+    background: #edf0f5;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+  .mode-switch a {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--mute);
+  }
+  .mode-switch a.active-bad { background: var(--red); color: #fff; }
+  .mode-switch a.active-good { background: var(--green); color: #fff; }
+
+  .attacker-btn {
+    background: #0f172a;
+    color: #f8fafc;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .attacker-btn:hover { background: #1e293b; }
+  .dot-red { width: 8px; height: 8px; border-radius: 50%; background: #f87171; display: inline-block; }
+
+  .content { padding: 20px 22px 40px; max-width: 1050px; width: 100%; }
+
+    .mode-banner {
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--red-line);
+    background: var(--red-bg);
+    color: var(--red);
+    font-weight: 600;
+    font-size: 0.86rem;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  body.mode-ethical .mode-banner {
+    border-color: var(--green-line);
+    background: var(--green-bg);
+    color: var(--green);
+  }
+
+
+  .flash {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .flash.error { background: var(--red-bg); border-color: var(--red-line); color: var(--red); }
+  .flash.success { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+  .flash.info { background: #eef4ff; border-color: #c2d6fb; color: #1d4ed8; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 1rem; color: var(--navy); }
+  .card p.sub { margin: 0 0 12px; color: var(--mute); font-size: 0.84rem; }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .stat-card .lbl { font-size: 0.76rem; color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-card .val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--navy); }
+  .stat-card .hint { font-size: 0.76rem; color: var(--mute); margin-top: 2px; }
+  .badge-ok { color: var(--green); }
+  .badge-warn { color: var(--amber-ink); }
+  .badge-bad { color: var(--red); }
+
+  label { display: block; font-size: 0.82rem; font-weight: 600; margin: 10px 0 4px; color: var(--ink); }
+  input[type="text"], input[type="email"], input[type="password"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 0.88rem;
+    background: #fff;
+  }
+  input:focus, select:focus { outline: 2px solid #93b4f5; border-color: var(--blue); }
+
+  .btn {
+    display: inline-block;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 16px;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-outline { background: #fff; color: var(--ink); border: 1px solid #cbd5e1; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+  pre.logbox {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: #f1f4f9;
+    border: 1px solid var(--line);
+    font: 12px/1.55 ui-monospace, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  pre.logbox.bad { background: #fff5f5; border-color: var(--red-line); color: #7f1d1d; }
+  pre.logbox.good { background: #f2fbf5; border-color: var(--green-line); color: #14532d; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; }
+  th { background: #f4f6fa; font-weight: 600; }
+  .table-wrap { overflow-x: auto; }
+  .code-inline { background: #eef2f7; padding: 1px 6px; border-radius: 4px; font: 12.5px ui-monospace, Consolas, monospace; }
+
+  .notice-box {
+    background: var(--green-bg);
+    border: 1px solid var(--green-line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 0.88rem;
+  }
+  .promo-box {
+    background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+    border: 1px solid var(--red-line);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 10px 0;
+  }
+  .step-pill {
+    display: inline-block;
+    font-size: 0.74rem;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #e8eefc;
+    color: var(--blue);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+
+  @media (max-width: 780px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body class="mode-{{ mode }}">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>CyberNova Solutions</h1>
+      <span>IKB31703 · Ethical Lab</span>
+    </div>
+
+    <div class="nav-label">Demos</div>
+    <nav class="nav">
+      <a href="{{ url_for('overview') }}" class="{{ 'active' if active_tab == 'overview' else '' }}">
+        <span>Overview</span>
+      </a>
+      <a href="{{ url_for('demo1') }}" class="{{ 'active' if active_tab == 'demo1' else '' }}">
+        <span>1. Admin Login</span><small>ACM 2.9</small>
+      </a>
+      <a href="{{ url_for('demo2') }}" class="{{ 'active' if active_tab == 'demo2' else '' }}">
+        <span>2. Auth &amp; Logs</span><small>ACM 1.6</small>
+      </a>
+      <a href="{{ url_for('demo3') }}" class="{{ 'active' if active_tab == 'demo3' else '' }}">
+        <span>3. Marketing</span><small>ACM 1.3/1.6</small>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        {% if current_user %}
+          <strong>{{ current_user.name }} ({{ current_user.customer_id }})</strong>
+          <span>{{ current_user.email }}</span>
+          <form method="post" action="{{ url_for('logout') }}">
+            <button type="submit" class="mini-btn">Log out</button>
+          </form>
+        {% else %}
+          <strong>Guest session</strong>
+          <span>Sign up / log in at Demo 2</span>
+        {% endif %}
+      </div>
+
+      <form method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('Reset all demo logs and marketing data?');">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button type="submit" class="mini-btn">Reset Demo Data</button>
+      </form>
+
+      <div class="db-tip">
+        SQLite DB: <span class="code-inline">cybernova.db</span><br>
+        Open in VS Code with SQLite Viewer extension.
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        {% if active_tab == 'overview' %}
+          <strong>Lab Overview</strong><span>Option 3</span>
+        {% elif active_tab == 'demo1' %}
+          <strong>Demo 1: Admin Login &amp; Credentials</strong><span>ACM 2.9</span>
+        {% elif active_tab == 'demo2' %}
+          <strong>Demo 2: Sign Up, Login &amp; Logging</strong><span>ACM 1.6</span>
+        {% else %}
+          <strong>Demo 3: Marketing &amp; Data Minimisation</strong><span>ACM 1.3, 1.6 · PDPA</span>
+        {% endif %}
+      </div>
+
+      <div class="topbar-actions">
+        <div class="mode-switch" role="group" aria-label="Mode toggle">
+          <a href="{{ url_for('set_mode', mode='unethical', next=request.path) }}"
+             class="{{ 'active-bad' if mode == 'unethical' else '' }}">Unethical</a>
+          <a href="{{ url_for('set_mode', mode='ethical', next=request.path) }}"
+             class="{{ 'active-good' if mode == 'ethical' else '' }}">Ethical</a>
+        </div>
+
+        <a class="attacker-btn" target="_blank" rel="noopener"
+           href="{{ url_for('attacker', focus=active_tab if active_tab != 'overview' else 'all') }}">
+          <span class="dot-red"></span> Go to Attacker Server ↗
+        </a>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="mode-banner">
+        {% if mode == 'unethical' %}
+          <span>UNETHICAL MODE ACTIVE — Simulating insecure practices at CyberNova Solutions.</span>
+        {% else %}
+          <span>ETHICAL MODE ACTIVE — Applying ACM Code of Ethics &amp; PDPA 2010 principles.</span>
+        {% endif %}
+        <span>Switch mode above anytime</span>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      {% if active_tab == 'overview' %}
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="lbl">ENV ADMIN_PASSWORD</div>
+            <div class="val {{ 'badge-ok' if stats.env_set else 'badge-warn' }}">
+              {{ 'SET' if stats.env_set else 'NOT SET' }}
+            </div>
+            <div class="hint">Used in Demo 1 Ethical mode</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Users in DB</div>
+            <div class="val">{{ stats.users_count }}</div>
+            <div class="hint">Seeded dummy accounts ready</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Log Lines (Bad / Good)</div>
+            <div class="val"><span class="badge-bad">{{ stats.bad_log_count }}</span> / <span class="badge-ok">{{ stats.good_log_count }}</span></div>
+            <div class="hint">bad.log vs good.log</div>
+          </div>
+          <div class="stat-card">
+            <div class="lbl">Marketing Rows (Bad / Good)</div>
+            <div class="val"><span class="badge-bad">{{ stats.mkt_unethical_count }}</span> / <span class="badge-ok">{{ stats.mkt_ethical_count }}</span></div>
+            <div class="hint">Stored in cybernova.db</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>How to Run Each Demo</h2>
+          <p class="sub">Each demo follows the 4-step Option 3 flow using dummy data only.</p>
+          <p><span class="step-pill">1</span> Run action in <strong>Unethical</strong> mode using the left sidebar.</p>
+          <p><span class="step-pill">2</span> Click <strong>Go to Attacker Server ↗</strong> (opens in a new tab) to see what leaks.</p>
+          <p><span class="step-pill">3</span> Switch top bar to <strong>Ethical</strong> mode and repeat the same action.</p>
+          <p><span class="step-pill">4</span> Refresh the Attacker Server tab and connect the result to ACM / PDPA clauses.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Seeded Dummy Accounts</h2>
+            <p class="sub">Use directly in Demo 2 Login or register a new dummy account.</p>
+            <p><strong>Siti Demo (CUST-001):</strong> <span class="code-inline">siti.demo@example.com</span> / <span class="code-inline">SitiPass123</span></p>
+            <p><strong>Ali Demo (CUST-002):</strong> <span class="code-inline">ali.demo@example.com</span> / <span class="code-inline">MyPass123</span></p>
+          </div>
+          <div class="card">
+            <h2>Safe Testing Note</h2>
+            <p class="sub">Runs locally on <span class="code-inline">127.0.0.1:5000</span> only.</p>
+            <p>User account passwords in <span class="code-inline">cybernova.db</span> are salted and hashed via Werkzeug (<span class="code-inline">generate_password_hash</span>). Demo 2 isolates the comparison to application log files (<span class="code-inline">bad.log</span> vs <span class="code-inline">good.log</span>).</p>
+          </div>
+        </div>
+
+      {% elif active_tab == 'demo1' %}
+        <div class="card">
+          <h2>Admin Portal Login</h2>
+          <p class="sub">
+            {% if mode == 'unethical' %}
+              Password is hardcoded directly inside <span class="code-inline">app.py</span> as <span class="code-inline">UNETHICAL_ADMIN_PASSWORD</span>. Anyone with repository access can read it.
+            {% else %}
+              Password is read from <span class="code-inline">os.environ.get("ADMIN_PASSWORD")</span>, masked in the input box, and verified with <span class="code-inline">hmac.compare_digest</span>.
+            {% endif %}
+          </p>
+
+          {% if result %}
+            <div class="flash {{ 'success' if result.ok else 'error' }}">{{ result.msg }}</div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('demo1') }}" style="max-width: 420px;">
+            <input type="hidden" name="mode" value="{{ mode }}">
+            <label for="admin-pw">
+              Enter admin password
+              {% if mode == 'unethical' %}(visible plaintext field){% else %}(hidden input){% endif %}
+            </label>
+            <input id="admin-pw" name="password"
+                   type="{{ 'text' if mode == 'unethical' else 'password' }}"
+                   placeholder="{{ 'Try hardcoded value from repo' if mode == 'unethical' else 'Enter env ADMIN_PASSWORD' }}"
+                   required>
+            <button type="submit" class="btn {{ 'btn-red' if mode == 'unethical' else 'btn-green' }}">
+              Sign In as Admin
+            </button>
+          </form>
+
+          <p class="sub" style="margin-top: 14px;">
+            {% if mode == 'unethical' %}
+              Next: click <strong>Go to Attacker Server ↗</strong> to simulate a leaked repository scan.
+            {% else %}
+              Environment status:
+              {% if stats.env_set %}
+                <strong class="badge-ok">ADMIN_PASSWORD is set.</strong> Try entering <span class="code-inline">Admin@123</span> first (denied), then your env password (granted).
+              {% else %}
+                <strong class="badge-warn">NOT SET.</strong> Set <span class="code-inline">$env:ADMIN_PASSWORD</span> in PowerShell before running <span class="code-inline">python app.py</span>.
+              {% endif %}
+              <br>Production note: CyberNova should also use a secrets manager, salted password hashes, and rotate any leaked credential.
+            {% endif %}
+          </p>
+        </div>
+
+      {% elif active_tab == 'demo2' %}
+        <div class="grid-2">
+          <div class="card">
+            <h2>Sign Up (New Dummy User)</h2>
+            <p class="sub">Registers into <span class="code-inline">cybernova.db</span> and logs the event into {{ 'bad.log' if mode == 'unethical' else 'good.log' }}.</p>
+            <form method="post" action="{{ url_for('demo2') }}">
+              <input type="hidden" name="mode" value="{{ mode }}">
+              <input type="hidden" name="action" value="signup">
+              <label>Full Name</label>
+              <input type="text" name="name" placeholder="e.g. Farid Demo" required>
+              <label>IC Number (dummy only)</label>
+              <input type="text" name="ic" placeholder="000000-00-9999" required>
+              <label>Phone</label>
+              <input type="text" name="phone" placeholder="010-0000000">
+              <label>Address</label>
+              <input type="text" name="address" placeholder="3, Jalan Contoh">
+              <label>Email</label>
+              <input type="email" name="email" placeholder="farid.demo@example.com" required>
+              <label>Password</label>
+              <input type="password" name="password" placeholder="DummyPass123" required>
+              <label>Sample Purchases</label>
+              <input type="text" name="purchases" value="headset, mousepad">
+              <button type="submit" class="btn {{ 'btn-red' if mode == 'unethical' else 'btn-green' }}">
+                Create Account &amp; Log
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Login (Existing User)</h2>
+            <p class="sub">Writes login output to <span class="code-inline">{{ 'bad.log (UNMASKED)' if mode == 'unethical' else 'good.log (MASKED)' }}</span>.</p>
+            <form method="post" action="{{ url_for('demo2') }}">
+              <input type="hidden" name="mode" value="{{ mode }}">
+              <input type="hidden" name="action" value="login">
+              <label>Email</label>
+              <input type="email" name="email" value="ali.demo@example.com" required>
+              <label>Password</label>
+              <input type="password" name="password" placeholder="MyPass123" required>
+              <button type="submit" class="btn {{ 'btn-red' if mode == 'unethical' else 'btn-green' }}">
+                Login &amp; Write Log
+              </button>
+            </form>
+
+            <div style="margin-top: 16px; font-size: 0.8rem; color: var(--mute);">
+              <strong>Registered dummy accounts:</strong>
+              <ul style="margin: 6px 0 0; padding-left: 18px;">
+                {% for u in users %}
+                  <li>{{ u.customer_id }} — {{ u.name }} (<span class="code-inline">{{ u.email }}</span>)</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Live Preview: <span class="code-inline">bad.log</span> (Unethical)</h2>
+            <pre class="logbox bad">{% if bad_recent %}{{ bad_recent | join('\n') }}{% else %}(empty — run Sign Up or Login in Unethical mode){% endif %}</pre>
+          </div>
+          <div class="card">
+            <h2>Live Preview: <span class="code-inline">good.log</span> (Ethical)</h2>
+            <pre class="logbox good">{% if good_recent %}{{ good_recent | join('\n') }}{% else %}(empty — run Sign Up or Login in Ethical mode){% endif %}</pre>
+          </div>
+        </div>
+
+      {% elif active_tab == 'demo3' %}
+        <div class="card">
+          <h2>Select Customer Profile</h2>
+          <form method="get" action="{{ url_for('demo3') }}" style="max-width: 420px;">
+            <select name="cust" onchange="this.form.submit()">
+              {% for u in users %}
+                <option value="{{ u.customer_id }}" {{ 'selected' if selected_customer and u.customer_id == selected_customer.customer_id else '' }}>
+                  {{ u.customer_id }} — {{ u.name }} ({{ u.email }})
+                </option>
+              {% endfor %}
+            </select>
+          </form>
+
+          {% if selected_customer %}
+            {% if mode == 'unethical' %}
+              <div class="promo-box">
+                <h2 style="color: var(--red); margin-top: 0;">Join CyberNova Rewards — Unlock Exclusive Deals!</h2>
+                <p style="margin: 4px 0 10px;">Click below to continue. <em>(No privacy notice shown. No option to decline.)</em></p>
+                <form method="post" action="{{ url_for('demo3') }}">
+                  <input type="hidden" name="mode" value="unethical">
+                  <input type="hidden" name="customer_id" value="{{ selected_customer.customer_id }}">
+                  <button type="submit" class="btn btn-red" style="margin-top: 0;">Claim Offer</button>
+                </form>
+              </div>
+              <p class="sub">Behind the scenes: silently copies all 7 fields (name, IC, phone, address, email, customer_id, purchases) into <span class="code-inline">marketing_unethical</span>.</p>
+            {% else %}
+              <div class="notice-box">
+                <strong style="color: var(--green); display: block; margin-bottom: 4px;">Privacy Notice (PDPA 2010 — Notice &amp; Choice Principle)</strong>
+                We will use your purchase history <strong>{{ purpose }}</strong>.<br>
+                Data used: <span class="code-inline">{{ needed_fields | join(', ') }}</span> only.<br>
+                <em>Name, IC number, phone, address, and email are NOT collected for marketing. You may say no.</em>
+              </div>
+              <form method="post" action="{{ url_for('demo3') }}">
+                <input type="hidden" name="mode" value="ethical">
+                <input type="hidden" name="customer_id" value="{{ selected_customer.customer_id }}">
+                <div class="btn-row">
+                  <button type="submit" name="consent" value="yes" class="btn btn-green" style="margin-top: 4px;">
+                    Agree &amp; Save
+                  </button>
+                  <button type="submit" name="consent" value="no" class="btn btn-outline" style="margin-top: 4px;">
+                    Decline (No Consent)
+                  </button>
+                </div>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h2>Stored Marketing Records in <span class="code-inline">cybernova.db</span></h2>
+          {% if mode == 'unethical' %}
+            <p class="sub">Table: <span class="code-inline">marketing_unethical</span> — excessive collection (5 direct personal fields per row).</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>Name</th><th>IC</th><th>Phone</th><th>Address</th><th>Email</th><th>Purchases</th></tr>
+                </thead>
+                <tbody>
+                  {% for r in mkt_unethical %}
+                    <tr>
+                      <td>{{ r.customer_id }}</td>
+                      <td class="badge-bad">{{ r.name }}</td>
+                      <td class="badge-bad">{{ r.ic }}</td>
+                      <td class="badge-bad">{{ r.phone }}</td>
+                      <td class="badge-bad">{{ r.address }}</td>
+                      <td class="badge-bad">{{ r.email }}</td>
+                      <td>{{ r.purchases }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="7" style="color: var(--mute);">No rows yet. Click "Claim Offer" above.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="sub">Table: <span class="code-inline">marketing_ethical</span> — data minimisation (0 direct personal fields).</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>customer_id</th><th>purchases</th><th>consent_given</th><th>saved_at</th></tr>
+                </thead>
+                <tbody>
+                  {% for r in mkt_ethical %}
+                    <tr>
+                      <td class="badge-ok">{{ r.customer_id }}</td>
+                      <td class="badge-ok">{{ r.purchases }}</td>
+                      <td>{{ 'Yes' if r.consent_given else 'No' }}</td>
+                      <td>{{ r.saved_at }}</td>
+                    </tr>
+                  {% else %}
+                    <tr><td colspan="4" style="color: var(--mute);">Nothing stored yet (no consent or not submitted).</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

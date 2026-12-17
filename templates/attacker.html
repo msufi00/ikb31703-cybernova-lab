@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attacker Server · Simulated Intercept</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #111827;
+    --line: #243044;
+    --ink: #e5e7eb;
+    --mute: #94a3b8;
+    --red: #f87171;
+    --red-bg: rgba(239, 68, 68, 0.12);
+    --red-line: rgba(248, 113, 113, 0.45);
+    --green: #4ade80;
+    --green-bg: rgba(34, 197, 94, 0.11);
+    --green-line: rgba(74, 222, 128, 0.42);
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .alert-bar {
+    background: #1a0f12;
+    border-bottom: 1px solid var(--red-line);
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .alert-title { color: var(--red); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.04em; }
+  .bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    color: var(--ink);
+    background: #1e293b;
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.8rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: #334155; }
+
+  .tabs {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .tabs a {
+    color: var(--mute);
+    text-decoration: none;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs a.active { color: #fff; border-bottom-color: var(--red); font-weight: 700; }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+  h2 { font-size: 1rem; margin: 0 0 10px; color: #f8fafc; }
+  .section { margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 14px 16px;
+  }
+  .card.bad { border-color: var(--red-line); }
+  .card.good { border-color: var(--green-line); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .badge.bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+  .badge.good { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+  .badge.warn { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.45); }
+
+  pre.code {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: #06090f;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 12.2px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .hit { color: var(--red); font-weight: 700; background: rgba(239, 68, 68, 0.15); display: block; }
+  .ok-line { color: var(--green); }
+  .mute { color: var(--mute); }
+  .big-num { font-size: 1.35rem; font-weight: 700; margin: 4px 0 8px; }
+  .bad-text { color: var(--red); }
+  .good-text { color: var(--green); }
+  .dump-row {
+    border-top: 1px dashed var(--line);
+    padding: 8px 0;
+    font-size: 12.2px;
+  }
+  .dump-row:first-child { border-top: 0; }
+</style>
+</head>
+<body>
+<header class="alert-bar">
+  <div class="alert-title">ATTACKER SERVER · SIMULATED BREACH VIEW (DUMMY DATA ONLY)</div>
+  <div class="bar-actions">
+    <button class="btn" onclick="location.reload()">↻ Refresh Intercept</button>
+    <a class="btn" href="{{ url_for('overview') }}">← Back to CyberNova Portal</a>
+  </div>
+</header>
+
+<nav class="tabs">
+  <a href="{{ url_for('attacker', focus='all') }}" class="{{ 'active' if focus == 'all' else '' }}">All Targets</a>
+  <a href="{{ url_for('attacker', focus='demo1') }}" class="{{ 'active' if focus == 'demo1' else '' }}">Demo 1: Repo Leak</a>
+  <a href="{{ url_for('attacker', focus='demo2') }}" class="{{ 'active' if focus == 'demo2' else '' }}">Demo 2: Stolen Logs</a>
+  <a href="{{ url_for('attacker', focus='demo3') }}" class="{{ 'active' if focus == 'demo3' else '' }}">Demo 3: Hacked DB</a>
+</nav>
+
+<main>
+  {% if focus in ('all', 'demo1') %}
+    <section class="section">
+      <h2>Target 1 · Leaked Repository Scan (<span class="mute">{{ source_filename }}</span>)</h2>
+      <div class="grid-2">
+        <div class="card bad">
+          <span class="badge bad">UNETHICAL · SECRET LEAKED</span>
+          {% if leaked_pw %}
+            <div class="big-num bad-text">Found: {{ leaked_pw }}</div>
+            <div class="mute">Regex matched hardcoded credential directly in source code.</div>
+            <pre class="code">{% for s in snippet %}{% if s.hit %}<span class="hit">{{ '%3d' % s.num }} | {{ s.text }}</span>{% else %}<span class="mute">{{ '%3d' % s.num }} | {{ s.text }}</span>
+{% endif %}{% endfor %}</pre>
+          {% else %}
+            <div class="mute">No hardcoded constant matched.</div>
+          {% endif %}
+        </div>
+
+        <div class="card good">
+          <span class="badge {{ 'good' if env_configured and not env_found_in_source else 'warn' }}">
+            {% if env_configured and not env_found_in_source %}
+              ETHICAL · NOT IN SOURCE CODE
+            {% elif not env_configured %}
+              ENV VARIABLE NOT SET
+            {% else %}
+              WARNING · FOUND IN SOURCE
+            {% endif %}
+          </span>
+          {% if env_configured and not env_found_in_source %}
+            <div class="big-num good-text">Real password NOT found.</div>
+            <div class="mute">ADMIN_PASSWORD is loaded from the runtime environment outside {{ source_filename }}.</div>
+          {% elif not env_configured %}
+            <div class="big-num" style="color: var(--amber);">ADMIN_PASSWORD unset</div>
+            <div class="mute">Set $env:ADMIN_PASSWORD in PowerShell and restart python app.py.</div>
+          {% else %}
+            <div class="big-num bad-text">Env value appeared inside source!</div>
+          {% endif %}
+          <pre class="code"><span class="ok-line">secret = os.environ.get("ADMIN_PASSWORD")</span>
+<span class="mute"># Verified via hmac.compare_digest (constant-time)</span></pre>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if focus in ('all', 'demo2') %}
+    <section class="section">
+      <h2>Target 2 · Intercepted Log Files (<span class="mute">bad.log vs good.log</span>)</h2>
+      <div class="grid-2">
+        <div class="card bad">
+          <span class="badge bad">UNETHICAL · bad.log</span>
+          <div class="big-num bad-text">Passwords stolen: {{ bad_stolen_pws | length }}</div>
+          {% if bad_stolen_pws %}
+            <div class="mute">Extracted: {{ bad_stolen_pws | join(', ') }}</div>
+          {% endif %}
+          <pre class="code">{% if bad_entries %}{% for e in bad_entries %}{% if e.has_pw %}<span class="hit">{{ e.text }}</span>{% else %}{{ e.text }}
+{% endif %}{% endfor %}{% else %}<span class="mute">(bad.log is empty — log in under Unethical mode)</span>{% endif %}</pre>
+        </div>
+
+        <div class="card good">
+          <span class="badge good">ETHICAL · good.log</span>
+          <div class="big-num good-text">Passwords stolen: {{ good_stolen_pws | length }}</div>
+          <div class="mute">IC and email are masked. Passwords are never logged.</div>
+          <pre class="code">{% if good_entries %}{% for e in good_entries %}<span class="ok-line">{{ e.text }}</span>
+{% endfor %}{% else %}<span class="mute">(good.log is empty — log in under Ethical mode)</span>{% endif %}</pre>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if focus in ('all', 'demo3') %}
+    <section class="section">
+      <h2>Target 3 · Hacked Marketing DB Dump (<span class="mute">{{ db_filename }}</span>)</h2>
+      <div class="grid-2">
+        <div class="card bad">
+          <span class="badge bad">UNETHICAL · marketing_unethical</span>
+          <div class="big-num bad-text">Direct personal details leaked: {{ total_unethical_leaks }}</div>
+          <div class="mute">Rows: {{ mkt_unethical | length }} (5 personal fields exposed per row)</div>
+          <pre class="code">{% if mkt_unethical %}{% for r in mkt_unethical %}<div class="dump-row">  customer_id : {{ r.customer_id }}
+<span class="hit">  LEAKED name    : {{ r.name }}</span><span class="hit">  LEAKED ic      : {{ r.ic }}</span><span class="hit">  LEAKED phone   : {{ r.phone }}</span><span class="hit">  LEAKED address : {{ r.address }}</span><span class="hit">  LEAKED email   : {{ r.email }}</span>  purchases   : {{ r.purchases }}</div>{% endfor %}{% else %}<span class="mute">(no rows — click "Claim Offer" in Demo 3 Unethical mode)</span>{% endif %}</pre>
+        </div>
+
+        <div class="card good">
+          <span class="badge good">ETHICAL · marketing_ethical</span>
+          <div class="big-num good-text">Direct personal details leaked: 0</div>
+          <div class="mute">Rows: {{ mkt_ethical | length }} (only customer_id and purchases stored with consent)</div>
+          <pre class="code">{% if mkt_ethical %}{% for r in mkt_ethical %}<div class="dump-row"><span class="ok-line">  customer_id : {{ r.customer_id }}</span>
+<span class="ok-line">  purchases   : {{ r.purchases }}</span></div>{% endfor %}{% else %}<span class="ok-line">(0 rows stored — no consent or not submitted yet)</span>{% endif %}</pre>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</main>
+</body>
+</html>
