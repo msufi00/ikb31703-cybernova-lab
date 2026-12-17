@@ -217,8 +217,8 @@
 
         <div class="card good">
           <span class="badge good">ETHICAL · marketing_ethical</span>
-          <div class="big-num good-text">Direct personal details leaked: 0</div>
-          <div class="mute">Rows: {{ mkt_ethical | length }} (only customer_id and purchases stored with consent)</div>
+          <div class="big-num good-text">0 personal details in the marketing table</div>
+          <div class="mute">Rows: {{ mkt_ethical | length }} (only customer_id and purchases stored; separate users table in cybernova.db still holds identity data)</div>
           <pre class="code">{% if mkt_ethical %}{% for r in mkt_ethical %}<div class="dump-row"><span class="ok-line">  customer_id : {{ r.customer_id }}</span>
 <span class="ok-line">  purchases   : {{ r.purchases }}</span></div>{% endfor %}{% else %}<span class="ok-line">(0 rows stored — no consent or not submitted yet)</span>{% endif %}</pre>
         </div>

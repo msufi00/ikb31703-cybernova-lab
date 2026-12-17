@@ -389,12 +389,14 @@
       </div>
 
       <div class="topbar-actions">
+        {% set back = url_for('demo3', cust=selected_customer.customer_id) if selected_customer is defined and selected_customer else request.path %}
         <div class="mode-switch" role="group" aria-label="Mode toggle">
-          <a href="{{ url_for('set_mode', mode='unethical', next=request.path) }}"
+          <a href="{{ url_for('set_mode', mode='unethical', next=back) }}"
              class="{{ 'active-bad' if mode == 'unethical' else '' }}">Unethical</a>
-          <a href="{{ url_for('set_mode', mode='ethical', next=request.path) }}"
+          <a href="{{ url_for('set_mode', mode='ethical', next=back) }}"
              class="{{ 'active-good' if mode == 'ethical' else '' }}">Ethical</a>
         </div>
+
 
         <a class="attacker-btn" target="_blank" rel="noopener"
            href="{{ url_for('attacker', focus=active_tab if active_tab != 'overview' else 'all') }}">
@@ -609,7 +611,10 @@
                 We will use your purchase history <strong>{{ purpose }}</strong>.<br>
                 Data used: <span class="code-inline">{{ needed_fields | join(', ') }}</span> only.<br>
                 <em>Name, IC number, phone, address, and email are NOT collected for marketing. You may say no.</em>
+                <br>Shared with: no third parties.
+                <br>You may ask to access, correct or delete your data.
               </div>
+
               <form method="post" action="{{ url_for('demo3') }}">
                 <input type="hidden" name="mode" value="ethical">
                 <input type="hidden" name="customer_id" value="{{ selected_customer.customer_id }}">
@@ -653,7 +658,9 @@
               </table>
             </div>
           {% else %}
-            <p class="sub">Table: <span class="code-inline">marketing_ethical</span> — data minimisation (0 direct personal fields).</p>
+            
+            <p class="sub">Table: <span class="code-inline">marketing_ethical</span> — data minimisation (0 personal details in the marketing table; linked only by <span class="code-inline">customer_id</span>).</p>
+
             <div class="table-wrap">
               <table>
                 <thead>
